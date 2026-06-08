@@ -13,7 +13,7 @@ import { Edit3, Plus, Trash2, Settings } from 'lucide-react';
 export default function Home() {
   const { projects, currentProject, settings, isLoading, updateSound, addScene, deleteScene, updateSceneName, addSound, removeSound, updateSettings, createProject, switchProject, renameProject, deleteProject } = useSoundboardStore();
   const [activeSceneId, setActiveSceneId] = useState<string | null>(null);
-  const { toggleSound, stopAll, playingIds } = useAudioEngine(settings?.masterVolume || 1, settings?.stopAllFadeOut ?? 1.5);
+  const { toggleSound, stopAll, playingIds, preloadSound } = useAudioEngine(settings?.masterVolume || 1, settings?.stopAllFadeOut ?? 1.5);
   
   const [isEditMode, setIsEditMode] = useState(false);
   const [isConfigOpen, setIsConfigOpen] = useState(false);
@@ -23,6 +23,19 @@ export default function Home() {
   const scenes = currentProject?.scenes || [];
   const activeScene = (activeSceneId ? scenes.find((s) => s.id === activeSceneId) : scenes[0]) || scenes[0];
   const currentSounds = activeScene?.sounds || [];
+
+  // Preload all sounds in the current project
+  React.useEffect(() => {
+    if (!isLoading && currentProject) {
+        currentProject.scenes.forEach(scene => {
+            scene.sounds.forEach(sound => {
+                if (sound.audioUrl) {
+                    preloadSound(sound.audioUrl);
+                }
+            });
+        });
+    }
+  }, [currentProject, isLoading, preloadSound]);
 
   // Initialize active scene ID when scenes load or switch projects
   React.useEffect(() => {
@@ -39,7 +52,7 @@ export default function Home() {
       setEditingSound(sound);
     } else {
       if (sound.audioUrl) {
-         toggleSound(sound.id, sound.audioUrl, sound.loop, sound.fadeIn, sound.fadeOut);
+         toggleSound(sound.id, sound.audioUrl, sound.loop, sound.fadeIn, sound.fadeOut, sound.volume);
       }
     }
   };
@@ -110,6 +123,19 @@ export default function Home() {
             <div className="hidden lg:flex flex-col items-end mr-2">
               <span className="text-[10px] font-bold text-zinc-500 uppercase">Current Time</span>
               <Clock />
+            </div>
+
+            <div className="hidden md:flex flex-col items-center mx-2">
+              <span className="text-[10px] font-bold text-zinc-500 uppercase mb-1">Master Vol</span>
+              <input 
+                  type="range" 
+                  min="0" 
+                  max="1" 
+                  step="0.01" 
+                  value={settings?.masterVolume || 1} 
+                  onChange={(e) => updateSettings({ masterVolume: parseFloat(e.target.value) })} 
+                  className="w-20 lg:w-32 h-1.5 bg-zinc-700 rounded-lg appearance-none cursor-pointer accent-emerald-500" 
+              />
             </div>
 
             <button 

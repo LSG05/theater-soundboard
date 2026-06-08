@@ -21,6 +21,7 @@ export interface SoundConfig {
   loop: boolean;
   fadeIn: number;
   fadeOut: number;
+  volume: number;
 }
 
 export interface SceneConfig {
@@ -59,6 +60,7 @@ const generateDefaultConfig = (settings = DEFAULT_SETTINGS): SceneConfig[] => {
       loop: false,
       fadeIn: settings.defaultFadeIn,
       fadeOut: settings.defaultFadeOut,
+      volume: 1,
     })),
   }));
 };
@@ -112,6 +114,7 @@ export function useSoundboardStore() {
             ...scene,
             sounds: scene.sounds.map(sound => ({
               ...sound,
+              volume: sound.volume ?? 1,
               audioUrl: sound.audioBlob ? URL.createObjectURL(sound.audioBlob) : sound.audioUrl
             }))
           }))
@@ -222,7 +225,8 @@ export function useSoundboardStore() {
                               color: 'gray',
                               loop: false,
                               fadeIn: settings.defaultFadeIn,
-                              fadeOut: settings.defaultFadeOut
+                              fadeOut: settings.defaultFadeOut,
+                              volume: 1,
                           } as SoundConfig
                       ]
                   }
@@ -266,6 +270,7 @@ export function useSoundboardStore() {
             loop: false,
             fadeIn: settings.defaultFadeIn,
             fadeOut: settings.defaultFadeOut,
+            volume: 1,
           })),
         };
         return {

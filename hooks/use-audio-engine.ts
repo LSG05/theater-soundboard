@@ -56,6 +56,10 @@ export function useAudioEngine(masterVolume: number = 1, stopAllFadeOut: number 
     }
   };
 
+  const preloadSound = useCallback(async (url: string) => {
+    return await getAudioBuffer(url);
+  }, []);
+
   const stopSound = useCallback((id: string, overrideFadeOut?: number) => {
     const playout = activePlayoutsRef.current.get(id);
     const ctx = audioContextRef.current;
@@ -89,7 +93,7 @@ export function useAudioEngine(masterVolume: number = 1, stopAllFadeOut: number 
     }
   }, []);
 
-  const playSound = useCallback(async (id: string, url: string, loop: boolean = false, fadeIn: number = 0, fadeOut: number = 1.5) => {
+  const playSound = useCallback(async (id: string, url: string, loop: boolean = false, fadeIn: number = 0, fadeOut: number = 1.5, volume: number = 1) => {
     const ctx = audioContextRef.current;
     if (!ctx) return;
     
@@ -115,9 +119,9 @@ export function useAudioEngine(masterVolume: number = 1, stopAllFadeOut: number 
       const gainNode = ctx.createGain();
       if (fadeIn > 0) {
           gainNode.gain.setValueAtTime(0, ctx.currentTime);
-          gainNode.gain.linearRampToValueAtTime(1, ctx.currentTime + fadeIn);
+          gainNode.gain.linearRampToValueAtTime(volume, ctx.currentTime + fadeIn);
       } else {
-          gainNode.gain.setValueAtTime(1, ctx.currentTime);
+          gainNode.gain.setValueAtTime(volume, ctx.currentTime);
       }
 
       source.connect(gainNode);
@@ -180,13 +184,13 @@ export function useAudioEngine(masterVolume: number = 1, stopAllFadeOut: number 
     setPlayingIds(new Set());
   }, [stopAllFadeOut]);
 
-  const toggleSound = useCallback((id: string, url: string, loop: boolean = false, fadeIn: number = 0, fadeOut: number = 1.5) => {
+  const toggleSound = useCallback((id: string, url: string, loop: boolean = false, fadeIn: number = 0, fadeOut: number = 1.5, volume: number = 1) => {
       if (activePlayoutsRef.current.has(id)) {
           stopSound(id);
       } else {
-          playSound(id, url, loop, fadeIn, fadeOut);
+          playSound(id, url, loop, fadeIn, fadeOut, volume);
       }
   }, [playSound, stopSound]);
 
-  return { toggleSound, stopAll, playingIds };
+  return { toggleSound, stopAll, playingIds, preloadSound };
 }

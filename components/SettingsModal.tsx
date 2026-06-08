@@ -24,6 +24,7 @@ export default function SettingsModal({ isOpen, onClose, sound, onSave }: Settin
   const [loop, setLoop] = useState(sound?.loop || false);
   const [fadeIn, setFadeIn] = useState<number>(sound?.fadeIn || 0);
   const [fadeOut, setFadeOut] = useState<number>(sound?.fadeOut || 1.5);
+  const [volume, setVolume] = useState<number>(sound?.volume ?? 1);
   const [file, setFile] = useState<File | null>(null);
 
   if (!isOpen || !sound) return null;
@@ -35,6 +36,7 @@ export default function SettingsModal({ isOpen, onClose, sound, onSave }: Settin
       loop,
       fadeIn,
       fadeOut,
+      volume,
       ...(file ? { audioBlob: file } : {}), // only update if a new file was chosen
     });
     onClose();
@@ -127,6 +129,23 @@ export default function SettingsModal({ isOpen, onClose, sound, onSave }: Settin
                       className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-red-500" 
                   />
               </div>
+          </div>
+
+          {/* Volume Slider */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+                <label className="text-xs font-mono text-zinc-400 uppercase">Sound Volume</label>
+                <span className="text-xs font-mono text-zinc-500">{Math.round(volume * 100)}%</span>
+            </div>
+            <input 
+                type="range" 
+                min="0" 
+                max="1.5" 
+                step="0.01" 
+                value={volume} 
+                onChange={(e) => setVolume(parseFloat(e.target.value))} 
+                className="w-full h-2 bg-zinc-800 rounded-lg appearance-none cursor-pointer accent-blue-500" 
+            />
           </div>
 
           {/* Audio File */}
