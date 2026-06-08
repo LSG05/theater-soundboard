@@ -1,0 +1,6 @@
+{
+  "name": "Theater Soundboard",
+  "description": "A web-based theater soundboard application with a paginated scene system and primary sound pad grid.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
